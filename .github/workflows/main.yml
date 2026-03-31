@@ -1,0 +1,38 @@
+name: CI/CD Pipeline for Insurance Predictor
+
+# 1. Trigger: Kab chalega? (Jab code push hoga main branch pe)
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 2. Code Checkout: GitHub runner mein aapka code download karega
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    # 3. Docker Login: GitHub ko Docker Hub se connect karega
+    - name: Login to Docker Hub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    # 4. Build and Push: Image banayega aur push karega
+    - name: Build and Push Docker Image
+      uses: docker/build-push-action@v4
+      with:
+        context: .
+        push: true
+        tags: ${{ secrets.DOCKER_USERNAME }}/health-insurance-predictor:latest
+
+    # 5. Testing (Optional but good for Resume):
+    - name: Run Unit Tests (Placeholder)
+      run: |
+        echo "Running basic checks..."
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        # Aap yahan 'pytest' bhi run kar sakte hain
